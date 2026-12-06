@@ -45,7 +45,7 @@ export default function ExperienceSection({
             <ol className="flex flex-col gap-12 md:gap-16">
               {experiences.map((exp, index) => (
                 <li key={exp._id || index} className="relative max-w-3xl">
-                  <BeamNode className="absolute -left-8 md:-left-12 top-1 size-2 -translate-x-1/2" />
+                  <BeamNode className="absolute -left-8 md:-left-12 top-1 size-[9px] -translate-x-1" />
                   {exp.timeline ? (
                     <p className="font-mono text-xs text-muted tabular-nums mb-2">
                       {formatTimeline(exp.timeline)}

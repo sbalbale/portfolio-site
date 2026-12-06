@@ -5,7 +5,9 @@ export interface AboutData {
   heading: string;
   subheading: string;
   primaryStatement: string;
-  bodyParagraphs: string[];
+  body?: string;
+  /** Old array field, used only if body is empty. */
+  bodyParagraphs?: string[];
 }
 
 /** Turns an all-caps heading ("ABOUT ME.") into sentence case; leaves mixed case alone. */
@@ -21,7 +23,14 @@ export default function AboutSection({ data }: { data?: AboutData }) {
   const primaryStatement =
     data?.primaryStatement?.trim() ||
     "I'm a senior at Trinity College, drawn to the problems where software meets physical hardware.";
-  const bodyParagraphs = (data?.bodyParagraphs ?? []).filter((p) => p?.trim());
+  // One text field in Sanity; blank lines separate paragraphs.
+  const bodyParagraphs = (
+    data?.body?.trim()
+      ? data.body.split(/\n\s*\n/)
+      : (data?.bodyParagraphs ?? [])
+  )
+    .map((p) => p.trim())
+    .filter(Boolean);
   const hasBody = bodyParagraphs.length > 0;
 
   return (

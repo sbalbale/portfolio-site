@@ -24,11 +24,19 @@ export default defineType({
       description: 'Large, high-impact introductory text.',
     }),
     defineField({
+      name: 'body',
+      title: 'Body',
+      type: 'text',
+      rows: 16,
+      description: 'The rest of the About section. Leave a blank line between paragraphs.',
+    }),
+    defineField({
       name: 'bodyParagraphs',
-      title: 'Body Paragraphs',
+      title: 'Body Paragraphs (old)',
       type: 'array',
       of: [{ type: 'text' }],
-      description: 'Secondary, detailed description paragraphs.',
+      description: 'Replaced by Body. Kept only until the redesign is live.',
+      hidden: true,
     }),
   ],
 })
