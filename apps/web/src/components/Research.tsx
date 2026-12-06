@@ -38,8 +38,8 @@ export default function ResearchSection({ data }: { data?: Research[] }) {
       className="min-h-screen w-full flex flex-col bg-background pt-24 pb-40 md:pt-32 md:pb-48 px-4 md:px-16 lg:px-32 items-center relative overflow-hidden"
     >
       <div className="w-full max-w-6xl my-auto relative z-10 shrink-0 py-12">
-        <div className="bg-foreground/10 p-8 sm:p-12 md:p-24 shadow-2xl relative overflow-hidden rounded-none border border-muted/20">
-          <div className="relative z-10 max-w-4xl">
+        <div className="w-fit mx-auto bg-foreground/10 p-8 sm:p-12 md:p-24 shadow-2xl relative overflow-hidden rounded-none border border-muted/20">
+          <div className="relative z-10 max-w-3xl">
             <span className="font-headline text-primary tracking-widest md:tracking-[0.4em] uppercase text-[10px] md:text-xs mb-6 md:mb-8 block font-bold">
               FEATURED PUBLICATION
             </span>
@@ -55,12 +55,12 @@ export default function ResearchSection({ data }: { data?: Research[] }) {
             </h2>
 
             {featured.paper_url && featured.publication_status && (
-              <p className="font-headline text-xs md:text-sm uppercase tracking-[0.15em] text-muted max-w-3xl mb-6 md:mb-8">
+              <p className="font-headline text-xs md:text-sm uppercase tracking-[0.15em] text-muted mb-6 md:mb-8">
                 {featured.publication_status}
               </p>
             )}
 
-            <p className="font-body text-sm sm:text-base md:text-lg lg:text-xl text-muted max-w-3xl mb-10 md:mb-12 leading-relaxed whitespace-pre-line">
+            <p className="font-body text-sm sm:text-base md:text-lg lg:text-xl text-muted mb-10 md:mb-12 leading-relaxed whitespace-pre-line">
               {featured.abstract}
             </p>
 
