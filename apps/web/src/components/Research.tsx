@@ -46,11 +46,21 @@ export default function ResearchSection({ data }: { data?: Research[] }) {
 
             <h2 className="font-headline text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter text-foreground mb-6 md:mb-8 leading-tight">
               {featured.title}
-              <br />
-              <span className="text-muted">{featured.subtitle}</span>
+              {featured.subtitle && (
+                <>
+                  <br />
+                  <span className="text-muted">{featured.subtitle}</span>
+                </>
+              )}
             </h2>
 
-            <p className="font-body text-sm sm:text-base md:text-lg lg:text-xl text-muted max-w-3xl mb-10 md:mb-12 leading-relaxed">
+            {featured.paper_url && featured.publication_status && (
+              <p className="font-headline text-xs md:text-sm uppercase tracking-[0.15em] text-muted mb-6 md:mb-8">
+                {featured.publication_status}
+              </p>
+            )}
+
+            <p className="font-body text-sm sm:text-base md:text-lg lg:text-xl text-muted max-w-3xl mb-10 md:mb-12 leading-relaxed whitespace-pre-line">
               {featured.abstract}
             </p>
 
@@ -59,7 +69,7 @@ export default function ResearchSection({ data }: { data?: Research[] }) {
                 href={featured.paper_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full md:w-auto flex items-center justify-center gap-3 rounded-none bg-primary/20 text-primary font-headline text-xs md:text-sm font-semibold px-6 py-4 md:px-8 md:py-4 uppercase tracking-[0.15em] transition-all duration-300 hover:brightness-110 shadow-[0_0_15px_rgba(130,170,255,0.05)] hover:shadow-[0_0_20px_rgba(130,170,255,0.15)]"
+                className="w-full md:w-auto inline-flex items-center justify-center gap-3 rounded-none border border-primary/50 bg-primary/10 text-primary hover:bg-primary/20 font-headline text-xs md:text-sm font-semibold px-6 py-4 md:px-8 md:py-4 uppercase tracking-[0.15em] transition-all duration-300 hover:brightness-110 shadow-[0_0_15px_rgba(130,170,255,0.05)] hover:shadow-[0_0_20px_rgba(130,170,255,0.15)]"
               >
                 <FileText className="w-4 h-4 md:w-5 md:h-5" />
                 Read Full Paper
