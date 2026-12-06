@@ -33,46 +33,53 @@ const sections = [
   },
 ];
 
+const inlineLink =
+  "text-foreground underline decoration-line underline-offset-4 hover:text-primary hover:decoration-primary transition-colors duration-150 ease-standard";
+
 export default function HermesPrivacyPage() {
   return (
-    <main className="min-h-screen bg-background flex flex-col pt-20">
-      <div className="w-full border-b border-muted/20 bg-foreground/5">
-        <div className="max-w-3xl mx-auto px-6 md:px-12 py-8 md:py-12">
-          <Link
-            href="/hermes"
-            className="font-headline text-xs tracking-[0.2em] uppercase text-muted hover:text-primary transition-colors mb-4 md:mb-6 inline-flex items-center gap-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Hermes Agent
-          </Link>
-          <h1 className="font-headline text-3xl md:text-4xl lg:text-5xl font-bold uppercase tracking-tighter text-foreground">
-            Privacy Policy
-          </h1>
-          <p className="mt-4 text-sm text-muted">Last updated November 10, 2026</p>
-        </div>
-      </div>
+    <main className="w-full px-6 md:px-8 pt-28 md:pt-32 pb-24">
+      <div className="max-w-3xl mx-auto">
+        <Link
+          href="/hermes"
+          className="inline-flex items-center gap-2 mb-8 text-sm text-subtle hover:text-foreground transition-colors duration-150 ease-standard"
+        >
+          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+          Back to Hermes Agent
+        </Link>
 
-      <div className="max-w-3xl mx-auto px-6 md:px-12 py-8 md:py-12 flex flex-col gap-8 text-foreground/90 leading-relaxed">
-        {sections.map((s) => (
-          <section key={s.heading} className="flex flex-col gap-2">
-            <h2 className="font-headline text-lg font-semibold uppercase tracking-wide text-foreground">
-              {s.heading}
+        <h1 className="text-4xl md:text-5xl font-medium tracking-[-0.03em] text-foreground">
+          Privacy policy
+        </h1>
+        <p className="mt-4 font-mono text-xs text-muted">
+          Last updated November 10, 2026
+        </p>
+
+        <div className="text-base text-subtle leading-relaxed">
+          {sections.map((s) => (
+            <section key={s.heading}>
+              <h2 className="text-xl font-medium text-foreground mt-12 mb-3">
+                {s.heading}
+              </h2>
+              <p>{s.body}</p>
+            </section>
+          ))}
+          <section>
+            <h2 className="text-xl font-medium text-foreground mt-12 mb-3">
+              Contact
             </h2>
-            <p>{s.body}</p>
+            <p>
+              Questions about this policy can be sent to{" "}
+              <a
+                href="mailto:hermesagentcherrybrook@gmail.com"
+                className={`${inlineLink} break-all`}
+              >
+                hermesagentcherrybrook@gmail.com
+              </a>
+              .
+            </p>
           </section>
-        ))}
-        <section className="flex flex-col gap-2">
-          <h2 className="font-headline text-lg font-semibold uppercase tracking-wide text-foreground">
-            Contact
-          </h2>
-          <p>
-            Questions about this policy can be sent to{" "}
-            <a href="mailto:hermesagentcherrybrook@gmail.com" className="text-primary underline">
-              hermesagentcherrybrook@gmail.com
-            </a>
-            .
-          </p>
-        </section>
+        </div>
       </div>
     </main>
   );

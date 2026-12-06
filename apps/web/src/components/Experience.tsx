@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { TracingBeam } from "@/components/ui/tracing-beam";
+import { TracingBeam, BeamNode } from "@/components/ui/tracing-beam";
+import SectionHeader, { type SectionCopy } from "@/components/SectionHeader";
 
 export interface Experience {
   _id: string;
@@ -11,67 +12,59 @@ export interface Experience {
   description: string;
 }
 
-export default function ExperienceSection({ data }: { data?: Experience[] }) {
-  const experiences = data || [];
+/** "2023 - Present" -> "2023 – present" */
+function formatTimeline(timeline: string) {
+  return timeline
+    .replace(/\s+[-–—]+\s+/g, " – ")
+    .replace(/(\d{4})[-–—](\d{4}|present)/gi, "$1 – $2")
+    .replace(/\bpresent\b/gi, "present");
+}
 
-  if (!data || data.length === 0) {
-    return (
-      <section
-        id="experience"
-        className="min-h-screen w-full flex flex-col bg-background pt-24 pb-40 md:pt-32 md:pb-48 px-6 md:px-16 lg:px-32 relative overflow-hidden"
-      >
-        <div className="max-w-7xl mx-auto my-auto w-full relative z-10 text-center shrink-0 py-12">
-          <h2 className="font-headline text-4xl font-bold uppercase tracking-tighter text-foreground mb-4">
-            EXPERIENCE.
-          </h2>
-          <p className="text-muted font-body">
-            Experience data currently compiling. No operational history deployed
-            to this environment yet.
-          </p>
-        </div>
-      </section>
-    );
-  }
+export default function ExperienceSection({
+  data,
+  section,
+}: {
+  data?: Experience[];
+  section?: SectionCopy;
+}) {
+  const experiences = data ?? [];
+
   return (
-    <section
-      id="experience"
-      className="min-h-screen w-full flex flex-col bg-background pt-24 pb-40 md:pt-32 md:pb-48 px-6 md:px-16 lg:px-32 relative overflow-hidden"
-    >
-      <div className="max-w-7xl mx-auto my-auto w-full relative z-10 shrink-0 py-12">
-        <h2 className="font-headline text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter text-foreground mb-16 md:mb-24 uppercase">
-          EXPERIENCE.
-        </h2>
+    <section id="experience" className="w-full px-6 md:px-8 py-24 md:py-32">
+      <div className="max-w-6xl mx-auto">
+        <SectionHeader designator="J2" title={section?.title || "Experience"}>
+          {section?.intro && (
+            <p className="whitespace-pre-line">{section.intro}</p>
+          )}
+        </SectionHeader>
 
-        <TracingBeam className="pl-6 md:pl-12">
-          <div className="flex flex-col gap-12 md:gap-20 relative">
-            {experiences.map((exp, index) => (
-              <div
-                key={exp._id || index}
-                className="flex flex-col relative group"
-              >
-                <div className="absolute -left-6 md:-left-12 top-1 h-3 w-3 bg-foreground/5 border border-primary rounded-none transition-colors duration-500 group-hover:bg-primary shadow-[0_0_10px_rgba(130,170,255,0)] group-hover:shadow-[0_0_15px_rgba(130,170,255,0.6)] transform -translate-x-1/2 mt-1" />
-
-                <div className="flex-1 pl-4 md:pl-0">
-                  <span className="font-headline text-xs md:text-sm text-muted mb-2 block tracking-widest uppercase">
-                    {exp.timeline}
-                  </span>
-
-                  <h3 className="font-headline text-2xl md:text-3xl font-bold text-primary mb-2 md:mb-1">
-                    {exp.company}
-                  </h3>
-
-                  <h4 className="font-headline text-xs md:text-sm tracking-widest uppercase text-muted mb-4 md:mb-6">
+        {experiences.length === 0 ? (
+          <p className="text-muted">No experience listed yet</p>
+        ) : (
+          <TracingBeam className="pl-8 md:pl-12">
+            <ol className="flex flex-col gap-12 md:gap-16">
+              {experiences.map((exp, index) => (
+                <li key={exp._id || index} className="relative max-w-3xl">
+                  <BeamNode className="absolute -left-8 md:-left-12 top-1 size-[9px] -translate-x-1" />
+                  {exp.timeline ? (
+                    <p className="font-mono text-xs text-muted tabular-nums mb-2">
+                      {formatTimeline(exp.timeline)}
+                    </p>
+                  ) : null}
+                  <h3 className="text-lg font-medium text-foreground">
                     {exp.role}
-                  </h4>
-
-                  <p className="font-body text-sm md:text-base lg:text-lg text-muted max-w-4xl leading-relaxed">
-                    {exp.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </TracingBeam>
+                  </h3>
+                  <p className="text-sm text-subtle mt-1">{exp.company}</p>
+                  {exp.description ? (
+                    <p className="text-subtle leading-relaxed mt-4">
+                      {exp.description}
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          </TracingBeam>
+        )}
       </div>
     </section>
   );

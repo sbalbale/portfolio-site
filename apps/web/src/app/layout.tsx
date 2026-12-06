@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Github, Linkedin } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -9,19 +9,22 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { client } from "../../lib/sanity";
 import { getSiteSettingsQuery } from "../../lib/queries";
 
-const inter = Inter({
-  variable: "--font-body",
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-headline",
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
   title: "Sean Balbale | Portfolio",
-  description: "Portfolio and architectural web deployment for Sean Balbale.",
+  description:
+    "Sean Balbale is a senior at Trinity College pursuing a dual B.S. in Electrical & Computer Engineering and Computer Science.",
   icons: {
     icon: [
       // Primary: Adaptive SVG for modern browsers
@@ -46,8 +49,7 @@ export default async function RootLayout({
 }>) {
   const settings = await client.fetch(getSiteSettingsQuery).catch(() => null);
   const copyrightText =
-    settings?.copyrightText ||
-    `© ${new Date().getFullYear()} SEAN BALBALE. SECURE TRANSMISSION.`;
+    settings?.copyrightText || `© ${new Date().getFullYear()} Sean Balbale`;
   const githubUrl = settings?.githubUrl || "https://github.com/seanbalbale";
   const linkedinUrl =
     settings?.linkedinUrl || "https://linkedin.com/in/seanbalbale";
@@ -55,31 +57,30 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased scroll-smooth`}
+      className={`${plexSans.variable} ${plexMono.variable} h-full antialiased scroll-smooth`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {/* Dynamic Global Navbar */}
           <Navbar />
 
           {children}
 
-          {/* Global Footer */}
-          <footer className="w-full border-t border-muted/30 bg-background py-12 px-6 md:px-12 mt-auto relative z-10">
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="font-headline text-xs tracking-widest text-muted uppercase text-center md:text-left">
+          <footer className="w-full border-t border-line bg-background py-8 px-6 md:px-8 mt-auto">
+            <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="font-mono text-xs text-muted tabular-nums text-center md:text-left">
                 {copyrightText}
               </div>
-              <div className="flex items-center gap-6">
+              <div className="flex items-center gap-1">
                 {githubUrl && (
                   <a
                     href={githubUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-muted hover:text-primary transition-colors"
+                    aria-label="GitHub"
+                    className="grid place-items-center w-9 h-9 rounded-lg text-muted hover:text-foreground hover:bg-raised transition-colors duration-150 ease-standard"
                   >
-                    <Github className="w-5 h-5" />
+                    <Github className="w-[18px] h-[18px]" strokeWidth={1.5} />
                   </a>
                 )}
                 {linkedinUrl && (
@@ -87,9 +88,10 @@ export default async function RootLayout({
                     href={linkedinUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-muted hover:text-primary transition-colors"
+                    aria-label="LinkedIn"
+                    className="grid place-items-center w-9 h-9 rounded-lg text-muted hover:text-foreground hover:bg-raised transition-colors duration-150 ease-standard"
                   >
-                    <Linkedin className="w-5 h-5" />
+                    <Linkedin className="w-[18px] h-[18px]" strokeWidth={1.5} />
                   </a>
                 )}
               </div>

@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { Mail, MapPin } from "lucide-react";
 import Turnstile from "react-turnstile";
+import { useTheme } from "next-themes";
+import SectionHeader from "@/components/SectionHeader";
 
 export interface ContactData {
   heading: string;
@@ -11,18 +13,29 @@ export interface ContactData {
   location: string;
 }
 
+const fieldClass =
+  "w-full rounded-lg bg-background border border-line px-4 text-sm text-foreground placeholder:text-muted focus:border-primary focus:outline-none transition-colors duration-150 ease-standard";
+
+const labelClass = "block text-sm font-medium text-foreground mb-2";
+
 export default function ContactSection({ data }: { data?: ContactData }) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
   const [turnstileToken, setTurnstileToken] = useState<string>("");
+  const { resolvedTheme } = useTheme();
+  const turnstileTheme: "light" | "dark" | "auto" =
+    resolvedTheme === "light" || resolvedTheme === "dark"
+      ? resolvedTheme
+      : "auto";
 
-  const heading = data?.heading || "ESTABLISH CONNECTION";
+  const heading = data?.heading || "Contact";
   const subText =
     data?.subText ||
-    "Available for select technical implementations and architectural inquiries. Let's build the next infrastructure.";
+    "Whether you're working on something interesting or just want to connect, reach out. I read everything.";
   const contactEmail = data?.email || "sean@balbale.engineering";
-  const location = data?.location || "Boston/MA | Hartford, CT";
+  const location = data?.location || "Greater Boston Area";
+  const sendError = `Your message didn't send. Try again, or email me at ${contactEmail}.`;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -30,7 +43,7 @@ export default function ContactSection({ data }: { data?: ContactData }) {
     setError("");
 
     if (!turnstileToken) {
-      setError("Please complete the security verification.");
+      setError("Complete the security check before sending.");
       setLoading(false);
       return;
     }
@@ -51,14 +64,13 @@ export default function ContactSection({ data }: { data?: ContactData }) {
       });
 
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Failed to transmit payload.");
+        throw new Error(sendError);
       }
 
       setSuccess(true);
       setTurnstileToken("");
-    } catch (err: any) {
-      setError(err.message || "An error occurred.");
+    } catch {
+      setError(sendError);
       setTurnstileToken("");
     } finally {
       setLoading(false);
@@ -66,133 +78,141 @@ export default function ContactSection({ data }: { data?: ContactData }) {
   };
 
   return (
-    <section
-      id="contact"
-      className="min-h-screen w-full flex flex-col bg-background pt-24 pb-40 md:pt-32 md:pb-48 px-6 md:px-16 lg:px-32 relative overflow-hidden"
-    >
-      <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-12 lg:gap-24 my-auto w-full relative z-10 shrink-0 py-12">
-        {/* Left Column */}
-        <div className="flex flex-col justify-center w-full lg:w-1/2">
-          <h2 className="font-headline text-4xl md:text-6xl lg:text-7xl font-bold uppercase tracking-tighter text-foreground mb-6 md:mb-8">
-            {heading}
-          </h2>
+    <section id="contact" className="w-full px-6 md:px-8 py-24 md:py-32">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+        {/* Intro and details */}
+        <div className="lg:col-span-5">
+          <SectionHeader designator="TP6" title={heading}>
+            <p className="whitespace-pre-line">{subText}</p>
+          </SectionHeader>
 
-          <p className="font-body text-base md:text-lg text-muted max-w-sm mb-10 md:mb-12">
-            {subText}
-          </p>
-
-          <div className="flex flex-col gap-5 md:gap-6 font-headline tracking-widest text-xs md:text-sm text-foreground">
-            <div className="flex items-center gap-4 pb-1 overflow-hidden">
-              <Mail className="w-5 h-5 text-primary shrink-0" />
-              <a
-                href={`mailto:${contactEmail}`}
-                className="hover:text-primary transition-colors block truncate w-full"
-              >
-                {contactEmail}
-              </a>
+          <dl className="border-t border-line">
+            <div className="flex items-center gap-3 py-4 border-b border-line">
+              <dt className="shrink-0">
+                <Mail
+                  size={16}
+                  strokeWidth={1.5}
+                  className="text-muted"
+                  aria-hidden="true"
+                />
+                <span className="sr-only">Email</span>
+              </dt>
+              <dd className="min-w-0 text-sm text-foreground">
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="block truncate hover:text-primary transition-colors duration-150 ease-standard"
+                >
+                  {contactEmail}
+                </a>
+              </dd>
             </div>
-            <div className="flex items-center gap-4">
-              <MapPin className="w-5 h-5 text-primary shrink-0" />
-              <span className="truncate">{location}</span>
+            <div className="flex items-center gap-3 py-4 border-b border-line">
+              <dt className="shrink-0">
+                <MapPin
+                  size={16}
+                  strokeWidth={1.5}
+                  className="text-muted"
+                  aria-hidden="true"
+                />
+                <span className="sr-only">Location</span>
+              </dt>
+              <dd className="min-w-0 truncate text-sm text-subtle">
+                {location}
+              </dd>
             </div>
-          </div>
+          </dl>
         </div>
 
-        {/* Right Column (Form) */}
-        <div className="w-full lg:w-1/2 mt-8 lg:mt-0">
-          {success ? (
-            <div className="h-full flex flex-col justify-center bg-foreground/5 p-8 mx-auto md:p-12 border-l-4 border-primary">
-              <h3 className="font-headline text-2xl md:text-3xl font-bold text-foreground mb-4 uppercase tracking-tight">
-                Transmission Successful
-              </h3>
-              <p className="font-body text-sm md:text-base text-muted">
-                Your message has been safely received. I will be in contact
-                shortly.
-              </p>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleSubmit}
-              className="flex flex-col gap-8 md:gap-10"
-            >
-              <div className="flex flex-col relative w-full">
-                <label
-                  htmlFor="name"
-                  className="font-headline text-[10px] md:text-xs tracking-widest uppercase text-muted mb-2"
-                >
-                  Identifier
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  required
-                  className="w-full bg-transparent border-0 border-b-2 border-muted/30 rounded-none focus:ring-0 focus:outline-none focus:border-primary text-foreground font-body px-0 py-2 transition-colors"
-                  placeholder="Enter your name..."
-                />
+        {/* Form */}
+        <div className="lg:col-span-7">
+          <div className="rounded-2xl bg-surface border border-line p-6 md:p-8">
+            {success ? (
+              <div role="status">
+                <h3 className="text-xl font-medium text-foreground mb-2">
+                  Message sent
+                </h3>
+                <p className="text-base text-subtle leading-relaxed">
+                  Thanks for the message. I&apos;ll reply to the email you
+                  entered.
+                </p>
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label htmlFor="name" className={labelClass}>
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      required
+                      autoComplete="name"
+                      className={`${fieldClass} h-11`}
+                      placeholder="Your name"
+                    />
+                  </div>
 
-              <div className="flex flex-col relative w-full">
-                <label
-                  htmlFor="email"
-                  className="font-headline text-[10px] md:text-xs tracking-widest uppercase text-muted mb-2"
-                >
-                  Relay Node (Email)
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  required
-                  className="w-full bg-transparent border-0 border-b-2 border-muted/30 rounded-none focus:ring-0 focus:outline-none focus:border-primary text-foreground font-body px-0 py-2 transition-colors"
-                  placeholder="name@domain.com"
-                />
-              </div>
-
-              <div className="flex flex-col relative w-full">
-                <label
-                  htmlFor="message"
-                  className="font-headline text-[10px] md:text-xs tracking-widest uppercase text-muted mb-2"
-                >
-                  Payload (Message)
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  rows={4}
-                  className="w-full bg-transparent border-0 border-b-2 border-muted/30 rounded-none focus:ring-0 focus:outline-none focus:border-primary text-foreground font-body px-0 py-2 transition-colors resize-none"
-                  placeholder="Transmit your message..."
-                />
-              </div>
-
-              {error && (
-                <div className="text-error font-headline text-xs md:text-sm tracking-wide">
-                  ERROR: {error}
+                  <div>
+                    <label htmlFor="email" className={labelClass}>
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      required
+                      autoComplete="email"
+                      className={`${fieldClass} h-11`}
+                      placeholder="you@example.com"
+                    />
+                  </div>
                 </div>
-              )}
 
-              <div className="flex justify-center my-4">
+                <div>
+                  <label htmlFor="message" className={labelClass}>
+                    Message
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    required
+                    rows={5}
+                    className={`${fieldClass} py-3 min-h-32 resize-y`}
+                    placeholder="What would you like to talk about"
+                  />
+                </div>
+
                 <Turnstile
+                  key={turnstileTheme}
                   sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""}
-                  theme="dark"
+                  theme={turnstileTheme}
                   onSuccess={(token) => setTurnstileToken(token)}
                   onError={() => {
                     setTurnstileToken("");
-                    setError("Security verification failed. Please try again.");
+                    setError("The security check failed. Reload the page and try again.");
                   }}
                 />
-              </div>
 
-              <button
-                type="submit"
-                disabled={loading || !turnstileToken}
-                className="mt-2 w-full md:w-auto self-start text-center rounded-none bg-primary/20 text-primary font-headline font-semibold text-xs md:text-sm px-6 py-4 md:px-8 md:py-5 uppercase tracking-[0.15em] transition-all duration-300 hover:brightness-110 shadow-[0_0_20px_rgba(130,170,255,0.1)] hover:shadow-[0_0_25px_rgba(130,170,255,0.2)] disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loading ? "Transmitting..." : "Initialize Transfer"}
-              </button>
-            </form>
-          )}
+                {error && (
+                  <p role="alert" className="text-sm text-error">
+                    {error}
+                  </p>
+                )}
+
+                <div>
+                  <button
+                    type="submit"
+                    disabled={loading || !turnstileToken}
+                    className="inline-flex items-center justify-center h-11 px-5 rounded-lg bg-primary text-on-primary text-sm font-medium hover:opacity-90 transition-opacity duration-150 ease-standard disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loading ? "Sending" : "Send message"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </section>

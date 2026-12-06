@@ -1,5 +1,6 @@
 import React from "react";
-import { Cpu, Terminal, Cloud } from "lucide-react";
+import { Cpu, Terminal, Cloud, type LucideIcon } from "lucide-react";
+import SectionHeader, { type SectionCopy } from "@/components/SectionHeader";
 
 export interface SkillsData {
   hardwareSkills: string[];
@@ -7,92 +8,99 @@ export interface SkillsData {
   cloudSkills: string[];
 }
 
-export default function SkillsSection({ data }: { data?: SkillsData }) {
-  if (!data) {
-    return (
-      <section
-        id="skills"
-        className="min-h-screen w-full flex flex-col bg-foreground/5 pt-24 pb-40 md:pt-32 md:pb-48 px-6 md:px-16 lg:px-32 relative overflow-hidden"
-      >
-        <div className="max-w-6xl mx-auto my-auto w-full relative z-10 text-center shrink-0 py-12">
-          <h2 className="font-headline text-4xl font-bold uppercase tracking-tighter text-foreground mb-4">
-            PROFICIENCIES_
-          </h2>
-          <p className="text-muted font-body">
-            Skill metrics currently compiling. No proficiencies deployed to this
-            environment yet.
-          </p>
-        </div>
-      </section>
-    );
-  }
+/** "Languages: Java, Python." -> label "Languages", value "Java, Python" */
+function SkillEntry({ text }: { text: string }) {
+  const split = text.indexOf(": ");
+  const label = split > 0 ? text.slice(0, split).trim() : null;
+  const value = (split > 0 ? text.slice(split + 2) : text)
+    .trim()
+    .replace(/\.$/, "");
 
-  const { hardwareSkills, softwareSkills, cloudSkills } = data;
+  return (
+    <>
+      {label && (
+        <span className="font-mono text-xs text-muted block mb-1">{label}</span>
+      )}
+      <span className="text-sm text-subtle">{value}</span>
+    </>
+  );
+}
+
+function SkillGroup({
+  icon: Icon,
+  label,
+  skills,
+}: {
+  icon: LucideIcon;
+  label: string;
+  skills: string[];
+}) {
+  return (
+    <div>
+      <div className="flex items-center gap-2 pb-3 border-b border-line">
+        <Icon size={16} strokeWidth={1.5} className="text-muted shrink-0" />
+        <h3 className="text-sm font-medium text-foreground">{label}</h3>
+      </div>
+      {skills.length === 0 ? (
+        <p className="py-2 text-sm text-muted">None listed yet</p>
+      ) : (
+        <ul>
+          {skills.map((skill, index) => (
+            <li
+              key={`${skill}-${index}`}
+              className="py-3 border-b border-line"
+            >
+              <SkillEntry text={skill} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export default function SkillsSection({
+  data,
+  section,
+}: {
+  data?: SkillsData;
+  section?: SectionCopy;
+}) {
+  const hardwareSkills = data?.hardwareSkills ?? [];
+  const softwareSkills = data?.softwareSkills ?? [];
+  const cloudSkills = data?.cloudSkills ?? [];
+  const isEmpty =
+    hardwareSkills.length + softwareSkills.length + cloudSkills.length === 0;
 
   return (
     <section
       id="skills"
-      className="min-h-screen w-full flex flex-col bg-foreground/5 pt-24 pb-40 md:pt-32 md:pb-48 px-6 md:px-16 lg:px-32 relative overflow-hidden"
+      className="w-full px-6 md:px-8 py-24 md:py-32 bg-surface border-y border-line"
     >
-      <div className="max-w-6xl mx-auto my-auto w-full relative z-10 shrink-0 py-12">
-        <div className="mb-12 md:mb-20">
-          <h2 className="font-headline text-4xl md:text-5xl font-bold uppercase tracking-tighter text-foreground">
-            PROFICIENCIES_
-          </h2>
-        </div>
+      <div className="max-w-6xl mx-auto">
+        <SectionHeader designator="C5" title={section?.title || "Skills"}>
+          {section?.intro && (
+            <p className="whitespace-pre-line">{section.intro}</p>
+          )}
+        </SectionHeader>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 mb-16 md:mb-24">
-          <div className="bg-background p-8 md:p-12 rounded-none border-t-2 border-primary hover:bg-foreground/5 transition-colors duration-300 shadow-lg">
-            <div className="flex items-center gap-4 mb-6 md:mb-8">
-              <Cpu className="w-6 h-6 text-primary" strokeWidth={2.5} />
-              <h3 className="font-headline text-xl md:text-2xl font-bold uppercase tracking-wide text-foreground">
-                Hardware
-              </h3>
-            </div>
-            <ul className="flex flex-col gap-4 md:gap-5 font-body text-sm md:text-base text-muted w-full">
-              {hardwareSkills.map((skill: string, index: number) => (
-                <li key={index} className="flex items-center gap-4">
-                  <span className="w-1.5 h-1.5 bg-primary rounded-none shrink-0" />
-                  <span>{skill}</span>
-                </li>
-              ))}
-            </ul>
+        {isEmpty ? (
+          <p className="text-muted">No skills listed yet</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
+            <SkillGroup icon={Cpu} label="Hardware" skills={hardwareSkills} />
+            <SkillGroup
+              icon={Terminal}
+              label="Software"
+              skills={softwareSkills}
+            />
+            <SkillGroup
+              icon={Cloud}
+              label="Cloud and DevOps"
+              skills={cloudSkills}
+            />
           </div>
-
-          <div className="bg-background p-8 md:p-12 rounded-none border-t-2 border-secondary hover:bg-foreground/5 transition-colors duration-300 shadow-lg">
-            <div className="flex items-center gap-4 mb-6 md:mb-8">
-              <Terminal className="w-6 h-6 text-secondary" strokeWidth={2.5} />
-              <h3 className="font-headline text-xl md:text-2xl font-bold uppercase tracking-wide text-foreground">
-                Software
-              </h3>
-            </div>
-            <ul className="flex flex-col gap-4 md:gap-5 font-body text-sm md:text-base text-muted w-full">
-              {softwareSkills.map((skill: string, index: number) => (
-                <li key={index} className="flex items-center gap-4">
-                  <span className="w-1.5 h-1.5 bg-secondary rounded-none shrink-0" />
-                  <span>{skill}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="bg-background p-8 md:p-12 rounded-none border-t-2 border-success hover:bg-foreground/5 transition-colors duration-300 shadow-lg">
-            <div className="flex items-center gap-4 mb-6 md:mb-8">
-              <Cloud className="w-6 h-6 text-success" strokeWidth={2.5} />
-              <h3 className="font-headline text-xl md:text-2xl font-bold uppercase tracking-wide text-foreground">
-                Cloud & DevOps
-              </h3>
-            </div>
-            <ul className="flex flex-col gap-4 md:gap-5 font-body text-sm md:text-base text-muted w-full">
-              {cloudSkills.map((skill: string, index: number) => (
-                <li key={index} className="flex items-center gap-4">
-                  <span className="w-1.5 h-1.5 bg-success rounded-none shrink-0" />
-                  <span>{skill}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );
