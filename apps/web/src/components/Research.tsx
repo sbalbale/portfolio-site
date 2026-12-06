@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
 import SectionHeader, { type SectionCopy } from "@/components/SectionHeader";
+import ExpandableText from "@/components/ExpandableText";
 
 export interface Research {
   _id: string;
@@ -77,14 +78,12 @@ export default function ResearchSection({
                 <span>{venue}</span>
               </>
             )}
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className={`size-1.5 rounded-full ${pending ? "bg-warning" : "bg-success"}`}
-              />
-              {label}
-            </span>
+            {(pending || !venue) && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{label}</span>
+              </>
+            )}
           </div>
 
           <h3 className="mt-4 text-2xl md:text-3xl font-medium tracking-[-0.02em] text-foreground max-w-3xl">
@@ -96,15 +95,17 @@ export default function ResearchSection({
             </p>
           )}
 
-          {featured.abstract && (
-            <p
-              className={`mt-6 text-subtle leading-relaxed max-w-3xl whitespace-pre-line ${
-                featured.paper_url && longAbstract ? "line-clamp-6" : ""
-              }`}
-            >
-              {featured.abstract}
-            </p>
-          )}
+          {featured.abstract &&
+            (longAbstract ? (
+              <ExpandableText
+                text={featured.abstract}
+                className="mt-6 max-w-3xl"
+              />
+            ) : (
+              <p className="mt-6 text-subtle leading-relaxed max-w-3xl whitespace-pre-line">
+                {featured.abstract}
+              </p>
+            ))}
 
           {featured.paper_url && (
             <div className="mt-8">

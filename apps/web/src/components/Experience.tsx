@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { TracingBeam } from "@/components/ui/tracing-beam";
+import { TracingBeam, BeamNode } from "@/components/ui/tracing-beam";
 import SectionHeader, { type SectionCopy } from "@/components/SectionHeader";
 
 export interface Experience {
@@ -45,14 +45,7 @@ export default function ExperienceSection({
             <ol className="flex flex-col gap-12 md:gap-16">
               {experiences.map((exp, index) => (
                 <li key={exp._id || index} className="relative max-w-3xl">
-                  <span
-                    aria-hidden="true"
-                    className={`absolute -left-8 md:-left-12 top-1 size-2 -translate-x-1/2 rounded-full border ${
-                      index === 0
-                        ? "border-primary bg-primary"
-                        : "border-line bg-surface"
-                    }`}
-                  />
+                  <BeamNode className="absolute -left-8 md:-left-12 top-1 size-2 -translate-x-1/2" />
                   {exp.timeline ? (
                     <p className="font-mono text-xs text-muted tabular-nums mb-2">
                       {formatTimeline(exp.timeline)}
