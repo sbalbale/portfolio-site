@@ -126,18 +126,8 @@ export default function ProjectsSection({
                     </p>
                   )}
 
-                  {(activeProject.category_tag || stack.length > 0) && (
+                  {stack.length > 0 && (
                     <dl className="mt-8 border-y border-line divide-y divide-line">
-                      {activeProject.category_tag && (
-                        <div className="flex flex-col sm:flex-row gap-1 sm:gap-4 py-3">
-                          <dt className="sm:w-32 shrink-0 font-mono text-xs text-muted sm:pt-0.5">
-                            Category
-                          </dt>
-                          <dd className="text-sm text-foreground">
-                            {activeProject.category_tag}
-                          </dd>
-                        </div>
-                      )}
                       {stack.length > 0 && (
                         <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 py-3">
                           <dt className="sm:w-32 shrink-0 font-mono text-xs text-muted sm:pt-1">
