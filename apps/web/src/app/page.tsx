@@ -46,10 +46,22 @@ export default async function Home() {
         <HeroSection data={heroData} settings={siteSettings} />
       </div>
       <AboutSection data={aboutData} />
-      <ExperienceSection data={experienceData} />
-      <ProjectsSection data={projectsData} />
-      <ResearchSection data={researchData} />
-      <SkillsSection data={skillsData} />
+      <ExperienceSection
+        data={experienceData}
+        section={siteSettings?.sections?.experience}
+      />
+      <ProjectsSection
+        data={projectsData}
+        section={siteSettings?.sections?.projects}
+      />
+      <ResearchSection
+        data={researchData}
+        section={siteSettings?.sections?.research}
+      />
+      <SkillsSection
+        data={skillsData}
+        section={siteSettings?.sections?.skills}
+      />
       <ContactSection data={contactData} />
     </main>
   );

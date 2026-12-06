@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, useScroll, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 
@@ -11,39 +11,50 @@ const navItems = [
   { name: "Projects", id: "projects", href: "/#projects" },
   { name: "Research", id: "research", href: "/#research" },
   { name: "Skills", id: "skills", href: "/#skills" },
-  { name: "Resume", id: "resume", href: "/resume", isPage: true },
   { name: "Contact", id: "contact", href: "/#contact" },
 ];
+
+const iconButton =
+  "grid place-items-center h-9 w-9 rounded-lg text-subtle hover:text-foreground hover:bg-raised transition-colors duration-150 ease-standard cursor-pointer";
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const { scrollYProgress } = useScroll();
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [scrolled, setScrolled] = useState(false);
+  const { setTheme, resolvedTheme } = useTheme();
 
   useEffect(() => {
     setMounted(true);
 
-    // Collect all main structural divisions mapped in page.tsx
-    const sections = Array.from(document.querySelectorAll("main > div[id]"));
-
-    // Configure observer to track when a section fills 50% of viewport
+    // Track which top-level section fills the viewport
+    const sections = Array.from(
+      document.querySelectorAll("main > div[id], main > section[id]"),
+    );
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
         });
       },
-      {
-        threshold: 0.5,
-      },
+      { threshold: 0.5 },
     );
-
     sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   const toggleTheme = () => {
@@ -65,139 +76,140 @@ export default function Navbar() {
     setTimeout(() => {
       const elem = document.getElementById(targetId);
       if (elem) {
-        const elementPosition = elem.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.scrollY - 80;
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: "smooth"
-        });
+        const offsetPosition = elem.getBoundingClientRect().top + window.scrollY - 64;
+        window.scrollTo({ top: offsetPosition, behavior: "smooth" });
       }
     }, 150);
   };
 
-  return (
-    <header className="fixed top-0 w-full z-[100] bg-background/90 backdrop-blur-xl border-b border-muted/10 rounded-none transition-all">
-      {/* 1. Global Scroll Progress Bar */}
-      <motion.div
-        className="absolute top-0 left-0 right-0 h-[2px] bg-primary origin-left z-[60] pointer-events-none"
-        style={{ scaleX: scrollYProgress }}
-      />
+  const solid = scrolled || mobileMenuOpen;
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 h-20 flex items-center justify-between relative z-50">
+  const themeIcon = mounted ? (
+    resolvedTheme === "dark" ? (
+      <Sun className="w-[18px] h-[18px]" strokeWidth={1.5} aria-hidden="true" />
+    ) : (
+      <Moon className="w-[18px] h-[18px]" strokeWidth={1.5} aria-hidden="true" />
+    )
+  ) : (
+    <span className="w-[18px] h-[18px]" />
+  );
+
+  return (
+    <header
+      className={`fixed top-0 inset-x-0 z-50 border-b transition-colors duration-150 ease-standard ${
+        solid
+          ? "bg-background/90 backdrop-blur-sm border-line"
+          : "bg-transparent border-transparent"
+      }`}
+    >
+      <div className="max-w-[76rem] mx-auto px-6 md:px-8 h-16 flex items-center justify-between">
         <a
           href="/"
           onClick={() => setMobileMenuOpen(false)}
-          className="font-headline font-bold text-xl tracking-widest text-foreground uppercase pr-4 flex items-center cursor-pointer"
+          className="text-lg font-semibold text-foreground rounded-lg"
+          aria-label="Sean Balbale, home"
         >
-          SB<span className="text-secondary">.</span>
+          SB<span className="text-primary">.</span>
         </a>
 
-        <div className="hidden md:flex items-center gap-8">
-          {/* Desktop Links */}
-          <nav className="flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-6">
+          <nav aria-label="Primary" className="flex items-center gap-6">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <a
-                  key={item.name}
+                  key={item.id}
                   href={item.href}
-                  onClick={item.isPage ? undefined : (e) => handleScroll(e, item.href)}
-                  className={`font-headline text-xs tracking-[0.2em] uppercase transition-colors font-semibold flex items-center gap-2 cursor-pointer
-                    ${isActive ? "text-primary" : "text-muted hover:text-foreground"}
-                  `}
+                  onClick={(e) => handleScroll(e, item.href)}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`text-sm transition-colors duration-150 ease-standard ${
+                    isActive ? "text-foreground" : "text-subtle hover:text-foreground"
+                  }`}
                 >
-                  {isActive && (
-                    <span className="text-secondary font-bold">&gt;</span>
-                  )}
                   {item.name}
                 </a>
               );
             })}
           </nav>
 
-          {/* Hardware Theme Toggle - Desktop */}
-          <div className="border-l border-muted/30 pl-8 flex items-center">
+          <div className="flex items-center gap-2">
+            <a
+              href="/resume"
+              className="inline-flex items-center h-9 px-4 rounded-lg border border-line text-sm text-foreground hover:bg-raised transition-colors duration-150 ease-standard"
+            >
+              Resume
+            </a>
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex items-center justify-center p-2 rounded-none hover:bg-foreground/10 transition-colors text-foreground cursor-pointer"
-              aria-label="Toggle Theme"
+              className={iconButton}
+              aria-label="Toggle color theme"
             >
-              {mounted ? (
-                resolvedTheme === "dark" ? (
-                  <Sun className="w-4 h-4 md:w-5 md:h-5 pointer-events-none" />
-                ) : (
-                  <Moon className="w-4 h-4 md:w-5 md:h-5 pointer-events-none" />
-                )
-              ) : (
-                <div className="w-4 h-4 md:w-5 md:h-5" />
-              )}
+              {themeIcon}
             </button>
           </div>
         </div>
 
-        {/* Mobile controls */}
-        <div className="md:hidden flex items-center gap-4 relative z-[9999] pointer-events-auto">
-          {/* Hardware Theme Toggle - Mobile */}
+        <div className="md:hidden flex items-center gap-1">
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex items-center justify-center p-2 rounded-none hover:bg-foreground/10 transition-colors text-foreground cursor-pointer"
-            aria-label="Toggle Theme"
+            className={iconButton}
+            aria-label="Toggle color theme"
           >
-            {mounted ? (
-              resolvedTheme === "dark" ? (
-                <Sun className="w-4 h-4 pointer-events-none" />
-              ) : (
-                <Moon className="w-4 h-4 pointer-events-none" />
-              )
-            ) : (
-              <div className="w-4 h-4" />
-            )}
+            {themeIcon}
           </button>
           <button
             type="button"
-            className="text-foreground p-2 focus:outline-none cursor-pointer"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
+            className={iconButton}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-menu"
           >
             {mobileMenuOpen ? (
-              <X className="w-6 h-6 pointer-events-none" />
+              <X className="w-[18px] h-[18px]" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <Menu className="w-6 h-6 pointer-events-none" />
+              <Menu className="w-[18px] h-[18px]" strokeWidth={1.5} aria-hidden="true" />
             )}
           </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown Architecture */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="md:hidden bg-background/95 backdrop-blur-3xl overflow-y-auto border-b border-muted/10 absolute top-20 left-0 w-full z-[90] h-screen"
+            id="mobile-menu"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="md:hidden absolute top-16 inset-x-0 z-40 bg-background border-b border-line"
           >
-            <nav className="flex flex-col px-6 py-8 gap-8">
+            <nav aria-label="Mobile" className="flex flex-col px-6 py-3">
               {navItems.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
                   <a
-                    key={item.name}
+                    key={item.id}
                     href={item.href}
-                    onClick={item.isPage ? () => setMobileMenuOpen(false) : (e) => handleScroll(e, item.href)}
-                    className={`font-headline text-lg tracking-[0.2em] uppercase font-bold flex items-center gap-3 transition-colors cursor-pointer
-                      ${isActive ? "text-primary" : "text-muted hover:text-foreground"}
-                    `}
+                    onClick={(e) => handleScroll(e, item.href)}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`flex items-center h-11 text-base transition-colors duration-150 ease-standard ${
+                      isActive ? "text-foreground" : "text-subtle hover:text-foreground"
+                    }`}
                   >
-                    {isActive && (
-                      <span className="text-secondary font-bold">&gt;</span>
-                    )}
                     {item.name}
                   </a>
                 );
               })}
+              <a
+                href="/resume"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center h-11 text-base text-subtle hover:text-foreground transition-colors duration-150 ease-standard"
+              >
+                Resume
+              </a>
             </nav>
           </motion.div>
         )}

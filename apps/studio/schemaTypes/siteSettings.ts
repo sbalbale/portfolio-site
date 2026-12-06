@@ -44,6 +44,25 @@ export default defineType({
       type: 'string',
     }),
     defineField({
+      name: 'sections',
+      title: 'Section titles',
+      type: 'object',
+      description:
+        'Titles and optional intros for the homepage list sections. Hero, About and Contact have their own documents.',
+      options: { collapsible: true, collapsed: false },
+      fields: ['experience', 'projects', 'research', 'skills'].map((key) =>
+        defineField({
+          name: key,
+          title: key[0].toUpperCase() + key.slice(1),
+          type: 'object',
+          fields: [
+            defineField({ name: 'title', title: 'Title', type: 'string' }),
+            defineField({ name: 'intro', title: 'Intro (optional)', type: 'text', rows: 2 }),
+          ],
+        }),
+      ),
+    }),
+    defineField({
       name: 'resume',
       title: 'Curriculum Vitae (PDF)',
       type: 'file',

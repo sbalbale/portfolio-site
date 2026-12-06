@@ -1,4 +1,5 @@
 import React from "react";
+import SectionHeader from "@/components/SectionHeader";
 
 export interface AboutData {
   heading: string;
@@ -7,53 +8,56 @@ export interface AboutData {
   bodyParagraphs: string[];
 }
 
+/** Turns an all-caps heading ("ABOUT ME.") into sentence case; leaves mixed case alone. */
+function sentenceTitle(text: string) {
+  const trimmed = text.trim().replace(/[.\s_]+$/, "");
+  if (trimmed !== trimmed.toUpperCase()) return trimmed;
+  return trimmed.charAt(0) + trimmed.slice(1).toLowerCase();
+}
+
 export default function AboutSection({ data }: { data?: AboutData }) {
-  const heading = data?.heading || "About";
-  const subheading = data?.subheading || "Philosophy";
+  const heading = sentenceTitle(data?.heading || "About");
+  const subheading = data?.subheading?.trim() || "Electrical & Computer Engineering and Computer Science at Trinity College, Class of 2027";
   const primaryStatement =
-    data?.primaryStatement ||
-    "I build high-performance embedded systems and resilient infrastructure, adhering to the principle that architectural clarity yields absolute scale.";
-  const bodyParagraphs = data?.bodyParagraphs || [
-    "Design systems without geometric compromises. Software should reflect mechanical precision, prioritizing stark structural legibility over soft approximations.",
-    "My focus lies in bridging lower-level hardware constraints with top-level cloud orchestration—producing stacks that operate without friction from the silicon layer up to global DNS.",
-  ];
+    data?.primaryStatement?.trim() ||
+    "I'm a senior at Trinity College, drawn to the problems where software meets physical hardware.";
+  const bodyParagraphs = (data?.bodyParagraphs ?? []).filter((p) => p?.trim());
+  const hasBody = bodyParagraphs.length > 0;
 
   return (
     <section
       id="about"
-      className="min-h-screen w-full flex flex-col bg-foreground/5 pt-24 pb-40 md:pt-32 md:pb-48 px-6 md:px-16 lg:px-32 relative overflow-hidden"
+      className="w-full px-6 md:px-8 py-24 md:py-32 bg-surface border-y border-line"
     >
-      <div className="max-w-6xl mx-auto flex flex-col md:grid md:grid-cols-12 gap-12 md:gap-16 my-auto w-full relative z-10 shrink-0 py-12">
-        {/* Left Column (Sticky Top Tracker) */}
-        <div className="md:col-span-4 relative">
-          <div className="md:sticky md:top-32">
-            <h2 className="font-headline text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter uppercase text-foreground leading-tight md:leading-none">
-              {heading}
-              <br />
-              <span className="text-primary tracking-tighter">
-                {subheading}
-              </span>
-            </h2>
-          </div>
-        </div>
+      <div className="max-w-6xl mx-auto">
+        <SectionHeader designator="U1" title={heading}>
+          {subheading && <p className="whitespace-pre-line">{subheading}</p>}
+        </SectionHeader>
 
-        {/* Right Column (Content Matrix) */}
-        <div className="md:col-span-8 flex flex-col">
-          <p className="font-headline text-2xl md:text-3xl lg:text-4xl font-light leading-snug md:leading-relaxed text-foreground mb-8">
-            {primaryStatement}
-          </p>
-
-          <div className="flex flex-col gap-6 w-full">
-            {bodyParagraphs.map((paragraph: string, index: number) => (
-              <p
-                key={index}
-                className="font-body text-base md:text-lg lg:text-xl text-muted leading-relaxed"
+        {(primaryStatement || hasBody) && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+            {primaryStatement && (
+              <div className={hasBody ? "lg:col-span-5" : "lg:col-span-12"}>
+                <p className="lg:sticky lg:top-28 text-xl md:text-2xl text-foreground max-w-3xl leading-snug">
+                  {primaryStatement}
+                </p>
+              </div>
+            )}
+            {hasBody && (
+              <div
+                className={`${
+                  primaryStatement ? "lg:col-span-7" : "lg:col-span-12"
+                } text-lg text-subtle leading-relaxed max-w-2xl space-y-6`}
               >
-                {paragraph}
-              </p>
-            ))}
+                {bodyParagraphs.map((paragraph, index) => (
+                  <p key={index} className="whitespace-pre-line">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

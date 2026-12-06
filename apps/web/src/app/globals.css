@@ -3,60 +3,101 @@
 /* Allow manual 'class' control of dark mode in Tailwind v4 */
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Token vocabulary (use only these):
+  bg-background  page
+  bg-surface     cards, panels
+  bg-raised      inputs, active rows, hover surfaces
+  border-line    hairline borders
+  text-foreground / text-subtle / text-muted   primary / secondary / muted text
+  primary        the one accent (brand blue): primary action, selection, key figure
+  text-on-primary  text on an accent fill
+  success / warning / error  semantic only
+  board-*        ONLY inside the hero board illustration (the one rich moment)
+  font-sans (IBM Plex Sans) / font-mono (IBM Plex Mono)
+  font-headline and font-body alias to Plex Sans
+  radius: rounded-lg (8) controls, rounded-xl (12) cards, rounded-2xl (16) panels
+  ease-standard + duration-150 (hover) / 200 (menus) / 400 (entrances)
+*/
 @theme {
-  --font-headline: var(--font-headline);
-  --font-body: var(--font-body);
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-headline: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
   --color-foreground: var(--foreground);
-  --color-primary: var(--color-blue);
-  --color-secondary: var(--color-cyan);
-  --color-accent: var(--color-purple);
-  --color-success: var(--color-green);
-  --color-warning: var(--color-yellow);
-  --color-error: var(--color-red);
-  --color-muted: var(--color-muted);
-  --color-black: var(--color-black);
-  --color-white: var(--color-white);
+  --color-subtle: var(--subtle);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+
+  /* Hero board moment: solder mask, copper, gold pads, silkscreen */
+  --color-board-mask: var(--board-mask);
+  --color-board-mask-2: var(--board-mask-2);
+  --color-board-copper: var(--board-copper);
+  --color-board-pad: var(--board-pad);
+  --color-board-silk: var(--board-silk);
+  --color-board-chip: var(--board-chip);
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
-  :root, .light {
-    /* Material Lighter High Contrast */
-    --background: #FAFAFA;
-    --foreground: #37474F;
-    
-    /* Core Colors */
-    --color-blue: #6182B8;
-    --color-cyan: #39ADB5;
-    --color-green: #91B859;
-    --color-purple: #7C4DFF;
-    --color-red: #E53935;
-    --color-yellow: #FFB62C;
-    
-    /* Neutrals */
-    --color-black: #000000;
-    --color-white: #FFFFFF;
-    --color-muted: #607D8B;
+  :root,
+  .light {
+    --background: #f7f4ee;
+    --surface: #fdfbf7;
+    --raised: #efe9df;
+    --line: rgb(31 27 22 / 0.1);
+    --foreground: #1f1b16;
+    --subtle: #5e554a;
+    --muted: #736a5f;
+    --primary: #3f63a0;
+    --on-primary: #ffffff;
+    --success: #2f7d4f;
+    --warning: #9a6400;
+    --error: #c0392b;
+
+    --board-mask: #1e3b2f;
+    --board-mask-2: #234537;
+    --board-copper: #c98a4b;
+    --board-pad: #d9b26a;
+    --board-silk: #efeadf;
+    --board-chip: #1a1a1a;
   }
 
   .dark {
-    /* Material Darker High Contrast */
-    --background: #1A1A1A;
-    --foreground: #EEFFFF;
-    
-    /* Core Colors */
-    --color-blue: #82AAFF;
-    --color-cyan: #89DDFF;
-    --color-green: #C3E88D;
-    --color-purple: #C792EA;
-    --color-red: #F07178;
-    --color-yellow: #FFCB6B;
-    
-    /* Neutrals */
-    --color-black: #000000;
-    --color-white: #FFFFFF;
-    --color-muted: #CFD8DC;
+    --background: #161513;
+    --surface: #1c1a18;
+    --raised: #262421;
+    --line: rgb(239 233 222 / 0.08);
+    --foreground: #efe9de;
+    --subtle: #aaa398;
+    --muted: #8a847a;
+    --primary: #82aaff;
+    --on-primary: #10141c;
+    --success: #4cc38a;
+    --warning: #e0b050;
+    --error: #e5484d;
+
+    --board-mask: #17302a;
+    --board-mask-2: #1c382f;
+    --board-copper: #c98a4b;
+    --board-pad: #d9b26a;
+    --board-silk: #e8e2d4;
+    --board-chip: #0e0e0e;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
 }
 

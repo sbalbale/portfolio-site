@@ -1,6 +1,11 @@
 "use client";
 import React, { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 
 export const TracingBeam = ({
   children,
@@ -10,20 +15,23 @@ export const TracingBeam = ({
   className?: string;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start center", "end end"],
   });
-
-  const pathLength = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const scaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <div className={`relative ${className}`} ref={ref}>
-      {/* Decorative vertical line */}
-      <div className="absolute left-0 top-0 bottom-0 w-px md:w-0.5 bg-muted/20">
+    <div className={`relative ${className ?? ""}`} ref={ref}>
+      {/* Rail: a 1px trace that fills with copper as the section scrolls */}
+      <div
+        aria-hidden="true"
+        className="absolute left-0 top-0 bottom-0 w-px bg-line"
+      >
         <motion.div
-          className="w-full bg-primary"
-          style={{ height: useTransform(scrollYProgress, [0, 1], ["0%", "100%"]) }}
+          className="absolute inset-0 bg-primary origin-top"
+          style={{ scaleY: reduceMotion ? 1 : scaleY }}
         />
       </div>
       {children}
