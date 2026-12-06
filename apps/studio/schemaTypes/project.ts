@@ -14,8 +14,17 @@ export default defineType({
     }),
     defineField({
       name: 'category_tag',
-      title: 'Category Tag',
+      title: 'Category',
       type: 'string',
+      description: 'Short, sentence case, e.g. Wearable tech',
+    }),
+    defineField({
+      name: 'tech_stack',
+      title: 'Tech stack',
+      type: 'array',
+      of: [{type: 'string'}],
+      options: {layout: 'tags'},
+      description: 'One tool per tag, e.g. C++, Arduino',
     }),
     defineField({
       name: 'short_description',
