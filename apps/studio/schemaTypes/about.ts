@@ -30,13 +30,5 @@ export default defineType({
       rows: 16,
       description: 'The rest of the About section. Leave a blank line between paragraphs.',
     }),
-    defineField({
-      name: 'bodyParagraphs',
-      title: 'Body Paragraphs (old)',
-      type: 'array',
-      of: [{ type: 'text' }],
-      description: 'Replaced by Body. Kept only until the redesign is live.',
-      hidden: true,
-    }),
   ],
 })
